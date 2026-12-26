@@ -13,6 +13,8 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -27,18 +29,43 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.squircle.LocalSquircleEnabled
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class GlassNavigationBarInteractionTest {
+    @Test
+    fun navigationAndTabCapsulesFollowSquircleSetting() = runComposeUiTest {
+        val smooth = mutableStateOf(true)
+        var outlines = emptyList<Outline>()
+        setContent {
+            CompositionLocalProvider(LocalSquircleEnabled provides smooth.value) {
+                outlines = listOf(
+                    GlassNavigationBarDefaults.shape(),
+                    GlassTabRowDefaults.shape(),
+                    GlassSegmentedTabRowDefaults.shape(),
+                ).map { it.createOutline(Size(240f, 54f), LayoutDirection.Ltr, Density(1f)) }
+            }
+        }
+        runOnIdle {
+            assertEquals(3, outlines.size)
+            if (isRuntimeShaderSupported()) outlines.forEach { assertIs<Outline.Generic>(it) }
+            smooth.value = false
+        }
+        runOnIdle { outlines.forEach { assertIs<Outline.Rounded>(it) } }
+    }
+
     @Test
     fun draggingAfterResizeUsesOriginalHitRegions() = assertDragAfterResize(LayoutDirection.Ltr)
 

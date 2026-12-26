@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,7 +36,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
@@ -60,7 +58,6 @@ import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.material.GlassMaterial
 import top.yukonga.miuix.kmp.material.GlassShadow
 import top.yukonga.miuix.kmp.material.GlassShadows
-import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.material.GlassStyle
 import top.yukonga.miuix.kmp.material.internal.InternalGraphicsResourceApi
 import top.yukonga.miuix.kmp.material.internal.rememberGraphicsResourceGeneration
@@ -140,7 +137,7 @@ fun GlassActionBar(
         val iconGeneration = rememberGraphicsResourceGeneration()
         val labelSize = glassBarLabelSize()
         val tint = remember(contentColor) { ColorProducer { contentColor } }
-        val shape = remember { GlassShape(CornerSize(50), CornerSize(50), CornerSize(50), CornerSize(50)) }
+        val shape = GlassNavigationBarDefaults.shape()
 
         Box(
             modifier = Modifier
@@ -170,7 +167,7 @@ fun GlassActionBar(
                         shadow = shadow,
                         shading = false,
                         fallback = if (backdrop == null || !isRuntimeShaderSupported()) {
-                            Modifier.clip(shape).background(MiuixTheme.colorScheme.surfaceContainer)
+                            Modifier.background(MiuixTheme.colorScheme.surfaceContainer)
                         } else {
                             null
                         },
