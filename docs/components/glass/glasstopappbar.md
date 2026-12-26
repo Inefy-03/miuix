@@ -116,7 +116,7 @@ These parameters are shared by both overloads:
 | titleAlpha | () -> Float | Draw-phase opacity multiplier for compact and large titles and subtitles | { 1f } | No |
 | navigationIcon | @Composable () -> Unit | Leading control slot | {} | No |
 | actions | @Composable RowScope.() -> Unit | Trailing action slot | {} | No |
-| showAlternateButtons | Boolean | Null switches each side by slot presence. False forces regular buttons | null | No |
+| showAlternateButtons | Boolean? | Null switches each side by slot presence. False forces regular buttons | null | No |
 | alternateNavigationIcon | (@Composable () -> Unit)? | Alternate leading slot. Null keeps the regular slot | null | No |
 | alternateActions | (@Composable RowScope.() -> Unit)? | Alternate trailing slot. Null keeps the regular slot. An empty slot hides trailing actions | null | No |
 | bottomContent | @Composable () -> Unit | Content below the titles | {} | No |

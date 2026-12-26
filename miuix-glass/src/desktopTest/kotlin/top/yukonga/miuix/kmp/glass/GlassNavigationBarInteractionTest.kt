@@ -198,6 +198,36 @@ class GlassNavigationBarInteractionTest {
     }
 
     @Test
+    fun reversingTheActionBarCancelsTheHeldPress() = runComposeUiTest {
+        val visible = mutableStateOf(true)
+        var actions = 0
+        setContent {
+            DialogTestHost {
+                GlassActionBar(
+                    items = listOf(GlassNavigationItem(MiuixIcons.Symbol.Search.toImageVector(), "Find", "Find")),
+                    onAction = { actions++ },
+                    backdrop = null,
+                    visible = visible.value,
+                    defaultWindowInsetsPadding = false,
+                )
+            }
+        }
+        val center = onNodeWithContentDescription("Find").fetchSemanticsNode().boundsInRoot.center
+        mainClock.autoAdvance = false
+        onRoot().performTouchInput { down(center) }
+        runOnIdle { visible.value = false }
+        mainClock.advanceTimeBy(48)
+        runOnIdle { visible.value = true }
+        mainClock.advanceTimeBy(48)
+        onRoot().performTouchInput { up() }
+        runOnIdle { assertEquals(0, actions) }
+
+        mainClock.advanceTimeBy(500)
+        onRoot().performTouchInput { click(center) }
+        runOnIdle { assertEquals(1, actions) }
+    }
+
+    @Test
     fun standaloneActionBarCentersAndLimitsTheActionSlots() = runComposeUiTest {
         val calls = mutableListOf<Int>()
         val items = List(4) { GlassNavigationItem(MiuixIcons.Symbol.Search.toImageVector(), "Action $it", "Action $it") }

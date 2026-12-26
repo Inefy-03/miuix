@@ -50,8 +50,6 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
@@ -583,8 +581,7 @@ private fun GlassTopAppBarButtons(
 
 @Composable
 private fun GlassTopAppBarButtonVisibility(visible: Boolean, alignEnd: Boolean, content: @Composable () -> Unit) {
-    // A slot can exit and re-enter between down and up without receiving a move.
-    val visibleSession by rememberUpdatedState(remember(visible) { if (visible) Any() else null })
+    val pressGuard = rememberVisibilityPressGuard(visible)
     AnimatedVisibility(
         visible = visible,
         modifier = if (visible) {
@@ -611,19 +608,7 @@ private fun GlassTopAppBarButtonVisibility(visible: Boolean, alignEnd: Boolean, 
         val shadow = LocalGlassHeaderContext.current?.shadow
         val bounds = remember(density, shadow) { with(density) { barTransitionOutsets(shadow) } }
         Box(
-            Modifier
-                .pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        var pressSession: Any? = null
-                        while (true) {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            if (event.changes.none { it.previousPressed }) pressSession = visibleSession
-                            if (pressSession == null || pressSession !== visibleSession) {
-                                event.changes.forEach { it.consume() }
-                            }
-                        }
-                    }
-                }
+            pressGuard
                 .graphicsLayer {
                     alpha = progress.value.coerceIn(0f, 1f)
                     outsets = if (alpha < 1f) bounds else LayerOutsets.Zero

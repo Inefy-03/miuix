@@ -109,6 +109,7 @@ fun GlassActionBar(
         if (visible && presented.isIdle && !presented.currentState) delay(enterDelayMillis)
         presented.targetState = visible
     }
+    val pressGuard = rememberVisibilityPressGuard(visible)
     val horizontalInsets = if (defaultWindowInsetsPadding) {
         val cutout = WindowInsets.displayCutout
         val bars = WindowInsets.navigationBars
@@ -150,6 +151,7 @@ fun GlassActionBar(
                 modifier = Modifier
                     .widthIn(max = GlassNavigationBarDefaults.maxWidth(items.size))
                     .fillMaxWidth()
+                    .then(pressGuard)
                     .graphicsLayer {
                         outsets = if (opacity < 1f) shadowOutsets else LayerOutsets.Zero
                         this.alpha = opacity

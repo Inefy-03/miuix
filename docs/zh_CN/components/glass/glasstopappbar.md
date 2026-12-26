@@ -116,7 +116,7 @@ GlassTopAppBar(
 | titleAlpha | () -> Float | 大小标题及副标题在绘制阶段使用的透明度乘数 | { 1f } | 否 |
 | navigationIcon | @Composable () -> Unit | 前导控件插槽 | {} | 否 |
 | actions | @Composable RowScope.() -> Unit | 尾部操作插槽 | {} | 否 |
-| showAlternateButtons | Boolean | 默认按左右插槽是否非空独立切换，false 强制显示普通按钮 | null | 否 |
+| showAlternateButtons | Boolean? | 默认按左右插槽是否非空独立切换，false 强制显示普通按钮 | null | 否 |
 | alternateNavigationIcon | (@Composable () -> Unit)? | 备用起始按钮插槽。为 null 时沿用普通插槽 | null | 否 |
 | alternateActions | (@Composable RowScope.() -> Unit)? | 备用尾部按钮插槽。为 null 时沿用普通插槽，传空插槽可隐藏尾部按钮 | null | 否 |
 | bottomContent | @Composable () -> Unit | 标题下方的内容 | {} | 否 |
